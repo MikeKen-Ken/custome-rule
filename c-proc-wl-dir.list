@@ -8,4 +8,5 @@
 # ── Windows（PC 端 Clash 时生效）────────────────────────────
 
 # ── Android ────────────────────────────────────────────────
+PROCESS-NAME,com.xiaomi.smarthome         # 米家 App
 PROCESS-NAME,com.valvesoftware.steamlink # Steam Link

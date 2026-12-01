@@ -1,7 +1,6 @@
 payload:
   - '+.metok.sys.miui.com'             # 小米位置服务与数据采集（米托克）
   - '+.api.sec.miui.com'               # 小米安全中心 API（用于检测与更新）
-  - '+.com.xiaomi.smarthome'           # 米家 App 相关域名
   - '+.msftconnecttest.com'            # 微软 Windows 网络连接探测
   - '+.msftncsi.com'                   # 微软 Windows 网络状态指示器（NCSI）
   - '+.mikeken.online'                 # 本人主页
