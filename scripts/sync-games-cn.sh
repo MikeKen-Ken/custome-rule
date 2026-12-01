@@ -29,9 +29,13 @@ while IFS= read -r line || [[ -n "$line" ]]; do
 done <"$tmpdir/games-cn.list"
 
 if [[ -f "$EXTRA_YAML" ]]; then
-  grep -E '^[[:space:]]*-[[:space:]]*["'\'']?\+\.' "$EXTRA_YAML" \
-    | sed -E 's/^[[:space:]]*-[[:space:]]*["'\'']?(\+\.[^"'\''[:space:]]+)["'\'']?.*/\1/' \
-    >>"$suffix_file" || true
+  _domain_rule_re='^[[:space:]]*-[[:space:]]*["'\'']?([+.A-Za-z0-9*-]+)["'\'']?([[:space:]]*#.*)?$'
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    line="${line//$'\r'/}"
+    if [[ "$line" =~ $_domain_rule_re ]]; then
+      echo "${BASH_REMATCH[1]}" >>"$suffix_file"
+    fi
+  done <"$EXTRA_YAML"
 fi
 
 sort -uf "$suffix_file" -o "$suffix_file"

@@ -52,8 +52,8 @@ if [[ "${BUILD_MRS_CLEAN_PUBLISH:-1}" == "1" ]]; then
   rm -rf "${PUBLISH:?}"/*
 fi
 
-# Mihomo +. 域名规则行：- '+.example' / - "+.example" / - +.example
-_plus_domain_re='^[[:space:]]*-[[:space:]]*["'\'']?\+\.'
+# Mihomo domain 规则行：+. / 精确域名 / 通配域名（排除注释与空行）
+_domain_rule_re='^[[:space:]]*-[[:space:]]*["'\'']?[+.A-Za-z0-9*]'
 
 shopt -s nullglob
 for src in c-*.yaml games-cn.yaml; do
@@ -67,7 +67,7 @@ for src in c-*.yaml games-cn.yaml; do
 
   count=0
   while IFS= read -r line; do
-    [[ "$line" =~ $_plus_domain_re ]] || continue
+    [[ "$line" =~ $_domain_rule_re ]] || continue
     count=$((count + 1))
   done <"$src"
 
