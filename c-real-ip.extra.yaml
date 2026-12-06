@@ -6,4 +6,7 @@ payload:
   # 百度网盘：控制面 / PCS 传文件（来自官方开放平台与 BaiduPCS-Go / AList 等客户端实现）
   - '+.pan.baidu.com'                 # 网盘 Web/API（含 update.pan.baidu.com）
   - '+.pcs.baidu.com'                 # 上传/下载主通道：pcs / c~c5 / d.pcs，及 locateupload 动态节点（如 xafj-ct11.pcs.baidu.com）
+  - '+.pcsnetwork.baidu.com'          # 百度网盘 P2P / 辅助心跳通道（避免长驻 UDP 客户端持有过期 Fake-IP）
   - '+.baidupcs.com'                  # 部分直链/旧 PCS CDN 后缀（若仍出现）
+  # 追觅 IoT / P2P（避免 mrsdk-p2p 持有过期 Fake-IP 引发 11ms TCP 重连风暴）
+  - '+.dreame.tech'
