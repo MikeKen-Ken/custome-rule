@@ -35,6 +35,8 @@ while IFS= read -r line || [[ -n "$line" ]]; do
     echo "$line" >>"$suffix_file"
   elif [[ "$line" =~ ^[A-Za-z0-9.+-]+$ ]]; then
     echo "$line" >>"$plain_file"
+    # 同时以 +. 前缀并入 domain 行为的 c-real-ip.yaml，免去再挂载 Classical provider c-real-ip-kw
+    echo "+.$line" >>"$suffix_file"
   fi
 done <"$tmpdir/steam-lines.txt"
 
