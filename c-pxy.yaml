@@ -4,3 +4,9 @@ payload:
   - 'xp.apple.com'
   - 'is1-ssl.mzstatic.com'
   - 'apptrailers.itunes.apple.com'
+
+  # 魔戒（上游 dnsmasq-china-list / DustinWin cn 误收，放 c-pxy 覆盖 cn）
+  - '+.mojie.app'
+  - '+.mojie.co'
+  - '+.mojie.kim'
+  - '+.mojieai.com'
