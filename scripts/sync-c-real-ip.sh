@@ -18,9 +18,16 @@ trap 'rm -rf "$tmpdir"' EXIT
 curl -fsSL "$GAMES_URL" -o "$tmpdir/games.list"
 curl -fsSL "$GAMES_CN_URL" -o "$tmpdir/games-cn.list"
 
-# 合并上游并筛出含 steam 的行（大小写不敏感）
-grep -i steam "$tmpdir/games.list" "$tmpdir/games-cn.list" 2>/dev/null \
-  | sed 's/^[^:]*://' \
+# 筛选需 real-ip 的 Steam 域名：
+# - games-cn.list 中的 steam 条目全部保留（国内下载/加速节点）；
+# - games.list 中仅保留云存档（steamcloud / steamugc）、下载 CDN（steampipe / steamcdn / steamcontent）与国内镜像，
+#   有意排除走代理的商店/社区/静态图域名（如 +.steampowered.com、+.steamstatic.com、+.steamcommunity.com），
+#   使走代理的商店资源维持 fake-ip 由代理节点就近解析 CDN。
+STEAM_REAL_IP_ALLOW_RE='steamcloud|steamugc|steampipe|steamcdn|steamcontent|steamchina|wmsjsteam|clngaa\.com|8686c\.com|qtlglb\.com|steam\.cdn\.'
+{
+  grep -i steam "$tmpdir/games.list" 2>/dev/null | grep -iE "$STEAM_REAL_IP_ALLOW_RE" || true
+  grep -i steam "$tmpdir/games-cn.list" 2>/dev/null || true
+} | sed 's/^[^:]*://' \
   | sort -uf >"$tmpdir/steam-lines.txt" || true
 
 suffix_file="$tmpdir/suffixes.txt"
