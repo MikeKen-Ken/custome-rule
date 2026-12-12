@@ -10,3 +10,5 @@
 # ── Android ────────────────────────────────────────────────
 PROCESS-NAME,com.xiaomi.smarthome         # 米家 App
 PROCESS-NAME,com.valvesoftware.steamlink # Steam Link
+PROCESS-NAME,com.android.captiveportallogin # 强制门户登录（公共 WiFi 认证，须先于 google 规则直连）
+PROCESS-NAME,com.android.networkstack       # 网络管理器（系统连通性探针，须先于 google 规则直连）

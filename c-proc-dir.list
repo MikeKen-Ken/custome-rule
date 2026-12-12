@@ -197,16 +197,13 @@ PROCESS-NAME,com.android.soundrecorder            # 录音机
 PROCESS-NAME,com.android.thememanager             # 主题
 PROCESS-NAME,com.android.updater                  # 系统更新
 PROCESS-NAME,com.android.systemui                 # 系统 UI
-PROCESS-NAME,com.android.captiveportallogin       # 强制门户登录（公共 WiFi 认证）
 PROCESS-NAME,com.android.permissioncontroller     # 权限控制器
 PROCESS-NAME,com.android.intentresolver           # 分享/打开方式选择器
 PROCESS-NAME,com.android.certinstaller            # 证书安装程序
 PROCESS-NAME,com.android.keychain                 # 密钥链
-PROCESS-NAME,com.android.providers.downloads      # 下载管理
 PROCESS-NAME,com.android.location.fused           # 一体化位置信息
 PROCESS-NAME,com.android.emergency                 # 急救信息
 PROCESS-NAME,com.android.cellbroadcastreceiver    # 无线紧急警报
-PROCESS-NAME,com.android.networkstack             # 网络管理器
 PROCESS-NAME,com.android.networkstack.tethering   # 网络共享/热点
 PROCESS-NAME,com.android.settings.intelligence    # 设置建议
 PROCESS-NAME,com.android.photopicker              # 照片和视频选择器
