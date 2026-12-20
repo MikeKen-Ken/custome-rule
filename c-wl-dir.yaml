@@ -7,5 +7,4 @@ payload:
   - '+.hnhxzkj.com'                    # 花仙子科技
   - '+.hxz999.com'                     # 花仙子 999（含 games/gamet/hxzgame.vip 等子域）
   - '+.hxzgame.com'                    # 花仙子 Game
-  - '+.volceapplog.com'                # 字节跳动火山引擎日志上报
-  - '+.snssdk.com'                     # 字节跳动（抖音/今日头条等）核心内容分发
+  # 已移除 +.volceapplog.com（纯火山引擎埋点日志）与 +.snssdk.com（命中 ads.list 30 个埋点子域，整域放行会穿透去广告；抖音/头条正常业务已由 cn.mrs 直连）

@@ -1,12 +1,73 @@
-# 手写补丁：DustinWin games / games-cn 中不含、但 fake-ip 下须 real-ip 的条目
-# 构建时由 scripts/sync-c-real-ip.sh 与上游 Steam 过滤结果合并进 c-real-ip.yaml
+# 手写补丁：MetaCubeX/v2fly 游戏列表不含、但 fake-ip 下须 real-ip 且走国内 DNS 的条目
+# 注意：严禁放入海外 STUN / NTP / Google / 主机服务域名（避免被 nameserver-policy 的 rule-set:c-real-ip 送往国内 DNS）；
+#       海外非国内 real-ip 域名请写在 config/new-clash-config.yaml 的 dns.fake-ip-filter 中。
 payload:
-  # 注：Steam 云存档 steamcloud-*.storage.googleapis.com 由 DOMAIN-KEYWORD,steamcloud,real-ip 精准覆盖，避免 +.storage.googleapis.com 误伤全部 GCS
-  - '+.steamcdn-a.akamaihd.net'       # Steam CDN（Akamai）；上游 games 已有，显式保留
-  # 百度网盘：控制面 / PCS 传文件（来自官方开放平台与 BaiduPCS-Go / AList 等客户端实现）
-  - '+.pan.baidu.com'                 # 网盘 Web/API（含 update.pan.baidu.com）
-  - '+.pcs.baidu.com'                 # 上传/下载主通道：pcs / c~c5 / d.pcs，及 locateupload 动态节点（如 xafj-ct11.pcs.baidu.com）
-  - '+.pcsnetwork.baidu.com'          # 百度网盘 P2P / 辅助心跳通道（避免长驻 UDP 客户端持有过期 Fake-IP）
-  - '+.baidupcs.com'                  # 部分直链/旧 PCS CDN 后缀（若仍出现）
-  # 追觅 IoT / P2P（避免 mrsdk-p2p 持有过期 Fake-IP 引发 11ms TCP 重连风暴）
+  # Steam 下载 CDN 与服务器（含不含 steam 字样的国内镜像；steamcloud-*.storage.googleapis.com 由 DOMAIN-KEYWORD,steamcloud,real-ip 覆盖）
+  - '+.steamcdn-a.akamaihd.net'
+  - '+.steamcontent.com'
+  - '+.steamserver.net'
+  - 'st.dl.bscstorage.net'
+  - 'st.dl.eccdnx.com'
+  - 'xz.pphimalayanrt.com'
+  - 'trts.baishancdnx.cn'
+  - 'st-bak.viv.wanwang.space'
+
+  # 百度网盘：控制面 / PCS 上传下载 / P2P 心跳
+  - '+.pan.baidu.com'
+  - '+.pcs.baidu.com'
+  - '+.pcsnetwork.baidu.com'
+  - '+.baidupcs.com'
+
+  # 追觅 IoT / P2P（避免 mrsdk-p2p 持有过期 Fake-IP）
   - '+.dreame.tech'
+
+  # 连通性探测 / 局域网 / 路由器 / 向日葵内网穿透
+  - '+.msftconnecttest.com'
+  - '+.msftncsi.com'
+  - '+.captive.apple.com'
+  - '+.connect.rom.miui.com'
+  - '+.lan'
+  - '+.local'
+  - '+.localdomain'
+  - '+.localhost'
+  - '+.home.arpa'
+  - '+.router.asus.com'
+  - '+.linksyssmartwifi.com'
+  - 'heartbeat.belkin.com'
+  - '+.oray.com'
+  - '+.orayimg.com'
+
+  # QQ / 音乐 / 网银 / 国内 App 与国服游戏（承接原 DustinWin/fakeip-filter 国内子集）
+  - 'localhost.ptlogin2.qq.com'
+  - 'localhost.sec.qq.com'
+  - '+.y.qq.com'
+  - 'amobile.music.tc.qq.com'
+  - 'aqqmusic.tc.qq.com'
+  - 'dl.stream.qqmusic.qq.com'
+  - 'isure.stream.qqmusic.qq.com'
+  - 'mobileoc.music.tc.qq.com'
+  - 'streamoc.music.tc.qq.com'
+  - '+.music.163.com'
+  - '+.126.net'
+  - '+.music.migu.cn'
+  - '+.kuwo.cn'
+  - 'songsearch.kugou.com'
+  - 'trackercdn.kugou.com'
+  - 'music.taihe.com'
+  - 'musicapi.taihe.com'
+  - '+.mcdn.bilivideo.cn'
+  - '+.market.xiaomi.com'
+  - '+.cmbchina.com'
+  - '+.cmbimg.com'
+  - '+.sandai.net'
+  - '+.n0808.com'
+  - '+.uu.163.com'
+  - '+.gcloudcs.com'
+  - '+.gcloudsdk.com'
+  - '+.battlenet.com.cn'
+  - '+.wggames.cn'
+  - '+.wotgame.cn'
+  - '+.wowsgame.cn'
+  - '+.ff14.sdo.com'
+  - 'ff.dorado.sdo.com'
+  - 'ps.res.netease.com'

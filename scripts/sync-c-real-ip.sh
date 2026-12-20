@@ -1,120 +1,176 @@
 #!/usr/bin/env bash
-# 从 DustinWin games / games-cn 过滤 Steam 相关域名，合并补丁后生成 c-real-ip.yaml 与 c-real-ip-kw.list
+# 从 MetaCubeX/meta-rules-dat (v2fly) 游戏分类列表过滤 Steam real-ip 域名，合并补丁后生成 c-real-ip.yaml
 set -euo pipefail
+
+export LC_ALL=C
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
-GAMES_URL="${GAMES_URL:-https://raw.githubusercontent.com/DustinWin/ruleset_geodata/mihomo-ruleset/games.list}"
-GAMES_CN_URL="${GAMES_CN_URL:-https://raw.githubusercontent.com/DustinWin/ruleset_geodata/mihomo-ruleset/games-cn.list}"
+resolve_python() {
+  if [[ -n "${PYTHON:-}" ]]; then
+    printf '%s\n' "$PYTHON"
+    return 0
+  fi
+  for cand in python3 python; do
+    if command -v "$cand" >/dev/null 2>&1 && "$cand" -c "" >/dev/null 2>&1; then
+      command -v "$cand"
+      return 0
+    fi
+  done
+  echo "error: no working python3/python interpreter found" >&2
+  return 1
+}
+PYTHON="$(resolve_python)"
+METACUBEX_GEOSITE_BASE="${METACUBEX_GEOSITE_BASE:-https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite}"
 EXTRA_YAML="${EXTRA_YAML:-c-real-ip.extra.yaml}"
-KW_BASE="${KW_BASE:-c-real-ip-kw.base.list}"
 OUT_YAML="${OUT_YAML:-c-real-ip.yaml}"
-OUT_KW="${OUT_KW:-c-real-ip-kw.list}"
+MIN_RULES="${MIN_RULES:-40}"
 
 tmpdir="$(mktemp -d)"
 trap 'rm -rf "$tmpdir"' EXIT
 
-curl -fsSL "$GAMES_URL" -o "$tmpdir/games.list"
-curl -fsSL "$GAMES_CN_URL" -o "$tmpdir/games-cn.list"
+CN_GAME_SOURCES=(
+  "category-games-cn.list"
+  "category-games@cn.list"
+  "category-game-platforms-download.list"
+  "category-game-accelerator-cn.list"
+)
+# category-games-!cn 仅用于提取符合白名单正则的 Steam 下载/云存档/国内镜像域名，严禁混入其它非 Steam 域
+EXTRA_STEAM_SOURCES=(
+  "category-games-!cn.list"
+)
 
-# 筛选需 real-ip 的 Steam 域名：
-# - games-cn.list 中的 steam 条目全部保留（国内下载/加速节点）；
-# - games.list 中仅保留云存档（steamcloud / steamugc）、下载 CDN（steampipe / steamcdn / steamcontent）与国内镜像，
-#   有意排除走代理的商店/社区/静态图域名（如 +.steampowered.com、+.steamstatic.com、+.steamcommunity.com），
-#   使走代理的商店资源维持 fake-ip 由代理节点就近解析 CDN。
-STEAM_REAL_IP_ALLOW_RE='steamcloud|steamugc|steampipe|steamcdn|steamcontent|steamchina|wmsjsteam|clngaa\.com|8686c\.com|qtlglb\.com|steam\.cdn\.'
-{
-  grep -i steam "$tmpdir/games.list" 2>/dev/null | grep -iE "$STEAM_REAL_IP_ALLOW_RE" || true
-  grep -i steam "$tmpdir/games-cn.list" 2>/dev/null || true
-} | sed 's/^[^:]*://' \
-  | sort -uf >"$tmpdir/steam-lines.txt" || true
+for name in "${CN_GAME_SOURCES[@]}" "${EXTRA_STEAM_SOURCES[@]}"; do
+  curl -fsSL --retry 3 --retry-all-errors --retry-delay 2 --max-time 60 \
+    "${METACUBEX_GEOSITE_BASE}/${name}" \
+    -o "${tmpdir}/${name}"
+done
 
-suffix_file="$tmpdir/suffixes.txt"
-plain_file="$tmpdir/plain-domains.txt"
-: >"$suffix_file"
-: >"$plain_file"
+"$PYTHON" - "$tmpdir" "$EXTRA_YAML" "$OUT_YAML" "$MIN_RULES" "$METACUBEX_GEOSITE_BASE" <<'PY'
+import pathlib
+import re
+import sys
 
-while IFS= read -r line || [[ -n "$line" ]]; do
-  line="${line//$'\r'/}"
-  [[ -z "$line" ]] && continue
-  if [[ "$line" == +.* ]]; then
-    echo "$line" >>"$suffix_file"
-  elif [[ "$line" =~ ^[A-Za-z0-9.+-]+$ ]]; then
-    echo "$line" >>"$plain_file"
-    # 同时以 +. 前缀并入 domain 行为的 c-real-ip.yaml，免去再挂载 Classical provider c-real-ip-kw
-    echo "+.$line" >>"$suffix_file"
-  fi
-done <"$tmpdir/steam-lines.txt"
+tmpdir = pathlib.Path(sys.argv[1])
+extra_path = pathlib.Path(sys.argv[2])
+out_path = pathlib.Path(sys.argv[3])
+min_rules = int(sys.argv[4])
+base_url = sys.argv[5]
 
-# 合并 c-real-ip.extra.yaml 中的域名条目（支持 +. 后缀与精确/通配域名）
-if [[ -f "$EXTRA_YAML" ]]; then
-  _domain_rule_re='^[[:space:]]*-[[:space:]]*["'\'']?([+.A-Za-z0-9*-]+)["'\'']?([[:space:]]*#.*)?$'
-  while IFS= read -r line || [[ -n "$line" ]]; do
-    line="${line//$'\r'/}"
-    if [[ "$line" =~ $_domain_rule_re ]]; then
-      echo "${BASH_REMATCH[1]}" >>"$suffix_file"
-    fi
-  done <"$EXTRA_YAML"
-fi
+cn_sources = [
+    "category-games-cn.list",
+    "category-games@cn.list",
+    "category-game-platforms-download.list",
+    "category-game-accelerator-cn.list",
+]
+extra_steam_sources = ["category-games-!cn.list"]
 
-sort -uf "$suffix_file" -o "$suffix_file"
-sort -uf "$plain_file" -o "$plain_file"
+STEAM_REAL_IP_ALLOW_RE = re.compile(
+    r"steamcloud|steamugc|steampipe|steamcdn|steamcontent|steamchina|steamserver\.net|wmsjsteam|clngaa\.com|8686c\.com|qtlglb\.com|steam\.cdn\.",
+    re.IGNORECASE,
+)
+DOMAIN_RE = re.compile(r"^[a-z0-9*](?:[a-z0-9*-]*[a-z0-9*])?(?:\.[a-z0-9*](?:[a-z0-9*-]*[a-z0-9*])?)*$")
+YAML_ITEM_RE = re.compile(r"""^\s*-\s*(?:['"]([^'"]+)['"]|([^\s#]+))(?:\s*#.*)?\s*$""")
 
-# 剔除已被同文件父 +.parent.com 覆盖的冗余子后缀（例如 +.cdn-*.content.steamchina.com 被 +.steamchina.com 覆盖）
-awk '
-  {
-    lines[NR] = $0
-    if (substr($0, 1, 2) == "+.") {
-      suf[tolower(substr($0, 3))] = 1
-    }
-  }
-  END {
-    for (i = 1; i <= NR; i++) {
-      line = lines[i]
-      if (substr(line, 1, 2) == "+.") {
-        d = tolower(substr(line, 3))
-        covered = 0
-        pos = index(d, ".")
-        while (pos > 0) {
-          parent = substr(d, pos + 1)
-          if (parent in suf) { covered = 1; break }
-          rest = substr(d, pos + 1)
-          nextp = index(rest, ".")
-          if (nextp == 0) break
-          pos = pos + nextp
-        }
-        if (covered) continue
-      }
-      print line
-    }
-  }
-' "$suffix_file" >"$tmpdir/suffixes-dedup.txt"
-mv "$tmpdir/suffixes-dedup.txt" "$suffix_file"
 
-suffix_count="$(wc -l <"$suffix_file" | tr -d ' ')"
-plain_count="$(wc -l <"$plain_file" | tr -d ' ')"
+def normalize_entry(raw: str) -> str | None:
+    s = raw.replace("\r", "").strip()
+    if not s or s.startswith("#") or s == "payload:":
+        return None
+    s = re.split(r"\s+#", s, maxsplit=1)[0].strip()
+    if not s:
+        return None
+    if ":" in s and not s.startswith("+."):
+        prefix, rest = s.split(":", 1)
+        p = prefix.strip().lower()
+        if p in ("domain", "suffix", "domain-suffix"):
+            s = "+." + rest.strip().lstrip(".")
+        elif p in ("full", "exact"):
+            s = rest.strip()
+        else:
+            return None
+    s = s.lower()
+    if s.startswith("+."):
+        host = s[2:]
+        if not host or host.startswith(".") or not DOMAIN_RE.match(host):
+            return None
+        return "+." + host
+    if s.startswith("."):
+        host = s[1:]
+        if not host or host.startswith(".") or not DOMAIN_RE.match(host):
+            return None
+        return "+." + host
+    if not DOMAIN_RE.match(s):
+        return None
+    return s
 
-{
-  echo "# AUTO-GENERATED by scripts/sync-c-real-ip.sh — 请勿手改"
-  echo "# 上游: $GAMES_URL"
-  echo "#       $GAMES_CN_URL"
-  echo "# 补丁: $EXTRA_YAML"
-  echo "payload:"
-  while IFS= read -r suffix || [[ -n "$suffix" ]]; do
-    echo "  - '$suffix'"
-  done <"$suffix_file"
-} >"$OUT_YAML"
 
-{
-  echo "# AUTO-GENERATED by scripts/sync-c-real-ip.sh — 请勿手改"
-  if [[ -f "$KW_BASE" ]]; then
-    grep -E '^[[:space:]]*DOMAIN(-SUFFIX|-KEYWORD|-REGEX)?,' "$KW_BASE" || true
-  fi
-  while IFS= read -r domain || [[ -n "$domain" ]]; do
-    echo "DOMAIN-SUFFIX,$domain"
-  done <"$plain_file"
-} >"$OUT_KW"
+def is_covered_by_suffix(host: str, suffixes: set[str], include_self: bool) -> bool:
+    if include_self and host in suffixes:
+        return True
+    idx = host.find(".")
+    while idx != -1:
+        parent = host[idx + 1 :]
+        if parent in suffixes:
+            return True
+        idx = host.find(".", idx + 1)
+    return False
 
-kw_count="$(grep -cE '^DOMAIN' "$OUT_KW" || true)"
-echo "sync-c-real-ip: $suffix_count suffix(es) -> $OUT_YAML, $plain_count plain + base -> $OUT_KW ($kw_count classical rule(s))"
+
+entries: set[str] = set()
+steam_matched = 0
+
+for name in cn_sources + extra_steam_sources:
+    text = (tmpdir / name).read_text(encoding="utf-8")
+    valid_lines = 0
+    for line in text.splitlines():
+        norm = normalize_entry(line)
+        if not norm:
+            continue
+        valid_lines += 1
+        if STEAM_REAL_IP_ALLOW_RE.search(norm):
+            entries.add(norm)
+            steam_matched += 1
+    if valid_lines == 0:
+        raise SystemExit(f"error: upstream file yielded 0 valid rules: {name}")
+
+if steam_matched == 0:
+    raise SystemExit("error: 0 Steam domains matched across upstream game lists")
+
+if extra_path.is_file():
+    for line in extra_path.read_text(encoding="utf-8").splitlines():
+        stripped = line.replace("\r", "")
+        m = YAML_ITEM_RE.match(stripped)
+        if not m:
+            continue
+        raw_val = m.group(1) if m.group(1) is not None else m.group(2)
+        norm = normalize_entry(raw_val)
+        if not norm:
+            raise SystemExit(f"error: invalid domain entry in {extra_path}: {line!r}")
+        entries.add(norm)
+
+suffixes = {e[2:] for e in entries if e.startswith("+.")}
+deduped: list[str] = []
+for e in sorted(entries):
+    if e.startswith("+."):
+        if is_covered_by_suffix(e[2:], suffixes, include_self=False):
+            continue
+    else:
+        if is_covered_by_suffix(e, suffixes, include_self=True):
+            continue
+    deduped.append(e)
+
+if len(deduped) < min_rules:
+    raise SystemExit(f"error: c-real-ip rule count {len(deduped)} < minimum threshold {min_rules}")
+
+lines = [
+    "# AUTO-GENERATED by scripts/sync-c-real-ip.sh — 请勿手改",
+    f"# 上游: {base_url}/{{{','.join(cn_sources + extra_steam_sources)}}}",
+    f"# 补丁: {extra_path}",
+    "payload:",
+]
+lines.extend(f"  - '{item}'" for item in deduped)
+out_path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+print(f"sync-c-real-ip: {len(deduped)} rule(s) (steam upstream matched {steam_matched}) -> {out_path}")
+PY

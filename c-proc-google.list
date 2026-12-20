@@ -9,7 +9,9 @@
 PROCESS-NAME-WILDCARD,com.google.android.*    # Google 全家：YouTube / Gemini / Google App / GMS / Drive / Gmail / Maps / NotebookLM 等
 PROCESS-NAME,com.android.vending              # Google Play 商店（包名不在 com.google.* 下）
 
-# ── Windows ────────────────────────────────────────────────
-PROCESS-NAME,Antigravity.exe                  # Antigravity IDE 主进程
-PROCESS-PATH-REGEX,(?i)\\antigravity\\resources\\bin\\language_server   # Antigravity 语言服务（进程名 language_server 太通用，按路径限定）
-PROCESS-NAME,GoogleDriveFS.exe                # Google Drive 桌面端
+# ── Windows / macOS ────────────────────────────────────────
+PROCESS-NAME,Antigravity.exe                  # Antigravity IDE 主进程（Windows）
+PROCESS-NAME,Antigravity                      # Antigravity IDE 主进程（macOS）
+PROCESS-PATH-REGEX,(?i)[\\/]antigravity[\\/]resources[\\/]bin[\\/]language_server   # Antigravity 语言服务（兼容 Windows/macOS，进程名 language_server 太通用，按路径限定）
+PROCESS-NAME,GoogleDriveFS.exe                # Google Drive 桌面端（Windows）
+PROCESS-NAME,Google Drive                     # Google Drive 桌面端（macOS）

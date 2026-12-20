@@ -1,41 +1,67 @@
 #!/usr/bin/env bash
-# note: 将 c-*.yaml（Mihomo +. 后缀规则）转为 domain 规则集并生成 .mrs；c-proc-*.list 原样发布
+# note: 将 c-*.yaml、games-cn.yaml、cn.yaml、trackerslist.yaml、ads.yaml 转为 domain .mrs；c-proc-*.list 原样发布
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+export LC_ALL=C
+
+CALLER_PWD="$PWD"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 cd "$ROOT"
 
-# 每次构建前从 DustinWin games-cn 合并补丁生成 games-cn.yaml
-if [[ "${SKIP_SYNC_GAMES_CN:-0}" != "1" ]]; then
-  bash "$(dirname "$0")/sync-games-cn.sh"
-fi
+resolve_caller_path() {
+  local raw="$1"
+  if [[ "$raw" == /* ]]; then
+    printf '%s\n' "$raw"
+  else
+    printf '%s/%s\n' "$CALLER_PWD" "$raw"
+  fi
+}
 
-# 每次构建前从 DustinWin games/games-cn 同步 Steam 域名到 c-real-ip.*
-if [[ "${SKIP_SYNC_C_REAL_IP:-0}" != "1" ]]; then
-  bash "$(dirname "$0")/sync-c-real-ip.sh"
+if [[ -n "${MIHOMO:-}" ]]; then
+  MIHOMO="$(resolve_caller_path "$MIHOMO")"
+else
+  MIHOMO="./mihomo"
 fi
-
-MIHOMO="${MIHOMO:-./mihomo}"
-PUBLISH="${PUBLISH:-./publish}"
+if [[ -n "${PUBLISH:-}" ]]; then
+  PUBLISH="$(resolve_caller_path "$PUBLISH")"
+else
+  PUBLISH="./publish"
+fi
 
 if [[ ! -x "$MIHOMO" ]]; then
   echo "error: mihomo 不可执行: $MIHOMO" >&2
   exit 1
 fi
 
-# 去掉行尾「空白 + #」注释；整行 # 与空行原样保留（源文件可继续写说明）
+if [[ "${SKIP_SYNC_ALL:-0}" != "1" ]]; then
+  if [[ "${SKIP_SYNC_GAMES_CN:-0}" != "1" ]]; then
+    bash "${SCRIPT_DIR}/sync-games-cn.sh"
+  fi
+  if [[ "${SKIP_SYNC_C_REAL_IP:-0}" != "1" ]]; then
+    bash "${SCRIPT_DIR}/sync-c-real-ip.sh"
+  fi
+  if [[ "${SKIP_SYNC_CN:-0}" != "1" ]]; then
+    bash "${SCRIPT_DIR}/sync-cn.sh"
+  fi
+  if [[ "${SKIP_SYNC_TRACKERSLIST:-0}" != "1" ]]; then
+    bash "${SCRIPT_DIR}/sync-trackerslist.sh"
+  fi
+  if [[ "${SKIP_SYNC_ADS:-0}" != "1" ]]; then
+    MIHOMO="$MIHOMO" bash "${SCRIPT_DIR}/sync-ads.sh"
+  fi
+fi
+
+# 剥离 \r 以及行尾「空白（空格或 Tab）+ #」注释；整行 # 与空行原样保留
 strip_trailing_comment() {
-  local line="$1"
+  local line="${1%$'\r'}"
   if [[ "$line" =~ ^[[:space:]]*# ]] || [[ "$line" =~ ^[[:space:]]*$ ]]; then
     printf '%s\n' "$line"
     return
   fi
-  case "$line" in
-    *' #'*)
-      line="${line%% #*}"
-      line="${line%"${line##*[![:space:]]}"}"
-      ;;
-  esac
+  if [[ "$line" =~ ^([^#]*[^[:space:]#])[[:space:]]+# ]]; then
+    line="${BASH_REMATCH[1]}"
+  fi
   printf '%s\n' "$line"
 }
 
@@ -47,7 +73,6 @@ write_stripped_file() {
 }
 
 mkdir -p "$PUBLISH"
-# 若单独运行本脚本则清空 publish
 if [[ "${BUILD_MRS_CLEAN_PUBLISH:-1}" == "1" ]]; then
   rm -rf "${PUBLISH:?}"/*
 fi
@@ -56,7 +81,7 @@ fi
 _domain_rule_re='^[[:space:]]*-[[:space:]]*["'\'']?[+.A-Za-z0-9*]'
 
 shopt -s nullglob
-for src in c-*.yaml games-cn.yaml; do
+for src in c-*.yaml games-cn.yaml cn.yaml trackerslist.yaml ads.yaml; do
   # 补丁模板，仅由 sync 脚本读取，不参与单独编译
   [[ "$src" == *.extra.yaml ]] && continue
   [[ ! -f "$src" ]] && continue
@@ -66,7 +91,8 @@ for src in c-*.yaml games-cn.yaml; do
   list_out="${PUBLISH}/${base}.list"
 
   count=0
-  while IFS= read -r line; do
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    line="${line%$'\r'}"
     [[ "$line" =~ $_domain_rule_re ]] || continue
     count=$((count + 1))
   done <"$src"
@@ -89,7 +115,8 @@ for src in c-proc-*.list; do
   [[ -f "$src" ]] || continue
   write_stripped_file "$src" "${PUBLISH}/${src}"
   count=0
-  while IFS= read -r line; do
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    line="${line%$'\r'}"
     [[ "$line" =~ ^[[:space:]]*PROCESS-(NAME|PATH)(-WILDCARD|-REGEX)?, ]] || continue
     count=$((count + 1))
   done <"${PUBLISH}/${src}"

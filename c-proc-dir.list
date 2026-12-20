@@ -24,7 +24,12 @@ PROCESS-NAME,shoplegends.exe                      # 传奇商店 Shoplegends
 # ── 社交 / 资讯 / 内容 ────────────────────────────────────
 PROCESS-NAME-WILDCARD,com.tencent.*               # 腾讯系：微信、QQ、TIM、企微、腾讯会议、QQ音乐/视频、地图、新闻、文档、微信输入法、渠道游戏等
 PROCESS-NAME-WILDCARD,com.qq.*                    # QQ 系补充：微云等（包名非 com.tencent 开头）
-PROCESS-NAME-WILDCARD,com.ss.android.*            # 字节系：抖音、头条、飞书、懂车帝等
+# 字节系（收窄避免误直连 TikTok 亚洲版 com.ss.android.ugc.trill）
+PROCESS-NAME-WILDCARD,com.ss.android.ugc.aweme*   # 抖音
+PROCESS-NAME-WILDCARD,com.ss.android.article.*    # 今日头条
+PROCESS-NAME-WILDCARD,com.ss.android.auto*        # 懂车帝
+PROCESS-NAME-WILDCARD,com.ss.android.lark*        # 飞书
+PROCESS-NAME-WILDCARD,com.ss.android.ugc.live*    # 抖音火山版
 PROCESS-NAME-WILDCARD,com.bytedance.*             # 字节系补充：豆包输入法等
 PROCESS-NAME,com.larus.nova                       # 豆包 APP
 PROCESS-NAME-WILDCARD,com.baidu.*                 # 百度系：贴吧、地图、网盘、输入法、搜索等
@@ -56,22 +61,24 @@ PROCESS-NAME-WILDCARD,com.suning.*                # 苏宁易购
 PROCESS-NAME-WILDCARD,com.shizhuang.*             # 得物
 PROCESS-NAME-WILDCARD,com.lianjia.*               # 贝壳找房
 PROCESS-NAME-WILDCARD,com.homelink.*              # 链家
-PROCESS-NAME-WILDCARD,com.wuba*                   # 58 同城、转转等
+PROCESS-NAME,com.wuba                             # 58 同城
+PROCESS-NAME-WILDCARD,com.wuba.*                  # 58 同城、转转等子包
 PROCESS-NAME-WILDCARD,com.hpbr.*                  # Boss 直聘
-PROCESS-NAME-WILDCARD,com.sf.*                    # 顺丰速运
+PROCESS-NAME-WILDCARD,com.sf.activity*            # 顺丰速运
+PROCESS-NAME-WILDCARD,com.sf.express*             # 顺丰速运/国际版子包
 PROCESS-NAME-WILDCARD,com.cainiao.*               # 菜鸟
 PROCESS-NAME-WILDCARD,com.wudaokou.*              # 盒马
 PROCESS-NAME-WILDCARD,com.yaya.*                  # 叮咚买菜
 PROCESS-NAME-WILDCARD,cn.yonghui.*                # 永辉生活
-PROCESS-NAME-WILDCARD,com.niu.*                   # 小牛电动等
-PROCESS-NAME-WILDCARD,com.lucky.*                 # 瑞幸咖啡
-PROCESS-NAME-WILDCARD,com.starbucks.*             # 星巴克中国
-PROCESS-NAME-WILDCARD,com.mcdonalds.*             # 麦当劳中国
+PROCESS-NAME-WILDCARD,com.niu.manager*            # 小牛电动
+PROCESS-NAME-WILDCARD,com.lucky.luckyclient*      # 瑞幸咖啡
+PROCESS-NAME-WILDCARD,com.starbucks.cn*           # 星巴克中国
+PROCESS-NAME-WILDCARD,com.mcdonalds.gma.cn*       # 麦当劳中国
 PROCESS-NAME,com.yek.android.kfc.activitys        # 肯德基
 PROCESS-NAME,com.manmanbuy.bijia                  # 慢慢买
 PROCESS-NAME,cn.damai                             # 大麦
 PROCESS-NAME,com.mipay.wallet                     # 小米钱包
-PROCESS-NAME-WILDCARD,com.ishansong*              # 闪送
+PROCESS-NAME-WILDCARD,com.ishansong.*             # 闪送
 PROCESS-NAME-WILDCARD,com.jingyao.*               # 哈啰出行
 PROCESS-NAME,com.eg.android.AlipayGphone          # 支付宝
 PROCESS-NAME,com.unionpay                         # 云闪付
@@ -84,12 +91,13 @@ PROCESS-NAME,com.wapi.wapicertmanager             # WAPI 证书管理
 PROCESS-NAME-WILDCARD,com.netease.*               # 网易系：云音乐、邮箱大师、部分游戏等
 PROCESS-NAME-WILDCARD,com.sohu.*                  # 搜狐系：搜狗输入法、搜狐视频等
 PROCESS-NAME-WILDCARD,com.kugou.*                 # 酷狗音乐
-PROCESS-NAME-WILDCARD,com.lemon.*                 # 剪映
+PROCESS-NAME,com.lemon.lv                         # 剪映国内版（避免误伤 CapCut 国际版 com.lemon.lvoverseas）
 PROCESS-NAME-WILDCARD,com.duowan.*                # 虎牙直播
 PROCESS-NAME-WILDCARD,air.tv.douyu.*              # 斗鱼
 PROCESS-NAME-WILDCARD,com.hunantv.*               # 芒果 TV
 PROCESS-NAME-WILDCARD,com.cmcc.*                  # 咪咕视频等移动系
-PROCESS-NAME-WILDCARD,com.changba*                # 唱吧
+PROCESS-NAME,com.changba                          # 唱吧
+PROCESS-NAME-WILDCARD,com.changba.*               # 唱吧子包
 PROCESS-NAME,com.qiyi.video                       # 爱奇艺
 PROCESS-NAME,com.youku.phone                      # 优酷
 
@@ -103,7 +111,8 @@ PROCESS-NAME,com.yipiao                           # 智行火车票
 PROCESS-NAME,com.tongcheng.android                # 同程旅行
 PROCESS-NAME,com.umetrip.android.msky.app         # 航旅纵横
 PROCESS-NAME-WILDCARD,com.cubic.*                 # 汽车之家
-PROCESS-NAME-WILDCARD,com.toyota.*                # 一汽丰田等
+PROCESS-NAME-WILDCARD,com.toyota.ftms*            # 一汽丰田
+PROCESS-NAME-WILDCARD,com.gactoyota.*             # 广汽丰田
 
 # ── 办公 / 网盘 / 输入法 / 工具 ───────────────────────────
 PROCESS-NAME-WILDCARD,com.youdao.*                # 有道词典、有道云笔记等
@@ -153,14 +162,22 @@ PROCESS-NAME-WILDCARD,app.e.card.*                # 郑州市民卡等
 PROCESS-NAME-WILDCARD,com.tmri.*                  # 交管 12123
 PROCESS-NAME,com.greenpoint.android.mc10086.activity # 中国移动（官方包名含 .activity）
 PROCESS-NAME-WILDCARD,com.sinovatech.*            # 中国联通
-PROCESS-NAME-WILDCARD,com.ct.*                    # 中国电信
+PROCESS-NAME-WILDCARD,com.ct.client*              # 中国电信
 PROCESS-NAME,com.newcall                          # 新通话（运营商 VoLTE 增强通话）
 
 # ── 健康 / 游戏 / 其他厂商 ─────────────────────────────────
 PROCESS-NAME-WILDCARD,com.gotokeep.*              # Keep
 PROCESS-NAME-WILDCARD,com.huawei.*                # 华为运动健康等
-PROCESS-NAME-WILDCARD,com.mi.*                    # 小米运动健康等（com.mi.health，非 miui 前缀）
-PROCESS-NAME-WILDCARD,com.miHoYo.*               # 原神、星穹铁道等
+PROCESS-NAME-WILDCARD,com.mi.health*              # 小米运动健康
+PROCESS-NAME-WILDCARD,com.mi.iot*                 # 小米 IoT
+PROCESS-NAME-WILDCARD,com.mi.car.*                # 小米汽车
+# 米哈游国服（避免误直连原神国际服 com.miHoYo.GenshinImpact）
+PROCESS-NAME-WILDCARD,com.miHoYo.Yuanshen*        # 原神国服
+PROCESS-NAME,com.miHoYo.hkrpg                     # 崩坏：星穹铁道国服
+PROCESS-NAME,com.miHoYo.Nap                       # 绝区零国服
+PROCESS-NAME-WILDCARD,com.miHoYo.bh3.*            # 崩坏3国服
+PROCESS-NAME,com.miHoYo.enterprise.NGHSoD         # 崩坏3国服官服包名
+PROCESS-NAME,com.mihoyo.hyperion                  # 米游社
 PROCESS-NAME-WILDCARD,com.happyelements.*         # 开心消消乐等
 PROCESS-NAME-WILDCARD,com.dreame.*                # 追觅
 
@@ -209,3 +226,104 @@ PROCESS-NAME,com.android.settings.intelligence    # 设置建议
 PROCESS-NAME,com.android.photopicker              # 照片和视频选择器
 PROCESS-NAME,com.android.providers.media.module   # 媒体选择工具
 PROCESS-NAME,com.android.externalstorage          # 外部存储设备
+
+# ── 下载器 / 组网与代理工具（自 applications.list 迁入，脱离低频外部依赖） ──
+PROCESS-NAME,aria2
+PROCESS-NAME,aria2.exe
+PROCESS-NAME,aria2c
+PROCESS-NAME,aria2c.exe
+PROCESS-NAME,BitComet
+PROCESS-NAME,BitComet.exe
+PROCESS-NAME,BitComet_x64.exe
+PROCESS-NAME,DownloadSDKServer.exe
+PROCESS-NAME,DownloadService
+PROCESS-NAME,fdm
+PROCESS-NAME,fdm.exe
+PROCESS-NAME,Folx
+PROCESS-NAME,frpc
+PROCESS-NAME,frpc.exe
+PROCESS-NAME,frps
+PROCESS-NAME,frps.exe
+PROCESS-NAME,hysteria
+PROCESS-NAME,hysteria.exe
+PROCESS-NAME,io.tailscale.ipn.macos.network-extension
+PROCESS-NAME,io.tailscale.ipn.macsys.network-extension
+PROCESS-NAME,leaf
+PROCESS-NAME,leaf.exe
+PROCESS-NAME,naive
+PROCESS-NAME,naive.exe
+PROCESS-NAME,NeatDM
+PROCESS-NAME,NeatDM.exe
+PROCESS-NAME,NetTransport
+PROCESS-NAME,NetTransport.exe
+PROCESS-NAME,privoxy
+PROCESS-NAME,privoxy.exe
+PROCESS-NAME,proxifier
+PROCESS-NAME,proxifier.exe
+PROCESS-NAME,qBittorrent
+PROCESS-NAME,qbittorrent
+PROCESS-NAME,qbittorrent-nox
+PROCESS-NAME,qbittorrent.exe
+PROCESS-NAME,shadowsocks
+PROCESS-NAME,shadowsocks.exe
+PROCESS-NAME,shadowsocksr
+PROCESS-NAME,shadowsocksr.exe
+PROCESS-NAME,sing-box
+PROCESS-NAME,sing-box.exe
+PROCESS-NAME,speeder
+PROCESS-NAME,speeder.exe
+PROCESS-NAME,speederv2
+PROCESS-NAME,speederv2.exe
+PROCESS-NAME,ss-local
+PROCESS-NAME,ss-local.exe
+PROCESS-NAME,sslocal
+PROCESS-NAME,sslocal.exe
+PROCESS-NAME,Surge
+PROCESS-NAME,Surge 2
+PROCESS-NAME,Surge 3
+PROCESS-NAME,Surge 4
+PROCESS-NAME,Surge%202
+PROCESS-NAME,Surge%203
+PROCESS-NAME,Surge%204
+PROCESS-NAME,Tailscale
+PROCESS-NAME,tailscale
+PROCESS-NAME,Tailscale.exe
+PROCESS-NAME,tailscale.exe
+PROCESS-NAME,tailscaled
+PROCESS-NAME,tailscaled.exe
+PROCESS-NAME,Thunder
+PROCESS-NAME,Thunder.exe
+PROCESS-NAME,ThunderVIP.exe
+PROCESS-NAME,tinyvpn
+PROCESS-NAME,tinyvpn.exe
+PROCESS-NAME,Transmission
+PROCESS-NAME,transmission-daemon
+PROCESS-NAME,transmission-daemon.exe
+PROCESS-NAME,transmission-qt.exe
+PROCESS-NAME,trojan
+PROCESS-NAME,trojan-go
+PROCESS-NAME,trojan-go.exe
+PROCESS-NAME,trojan.exe
+PROCESS-NAME,tuic
+PROCESS-NAME,tuic-client
+PROCESS-NAME,tuic-client.exe
+PROCESS-NAME,tuic.exe
+PROCESS-NAME,udp2raw
+PROCESS-NAME,udp2raw.exe
+PROCESS-NAME,udp2raw_mp
+PROCESS-NAME,udp2raw_mp.exe
+PROCESS-NAME,uTorrent
+PROCESS-NAME,uTorrent.exe
+PROCESS-NAME,v2ray
+PROCESS-NAME,v2ray.exe
+PROCESS-NAME,WebTorrent
+PROCESS-NAME,WebTorrent.exe
+PROCESS-NAME,xdm
+PROCESS-NAME,xdm.exe
+PROCESS-NAME,xdman
+PROCESS-NAME,xdman.exe
+PROCESS-NAME,xray
+PROCESS-NAME,xray.exe
+PROCESS-NAME,zerotier-one
+PROCESS-NAME,zerotier-one.exe
+PROCESS-NAME,zerotier-one_x64.exe
