@@ -61,6 +61,37 @@ fi
 sort -uf "$suffix_file" -o "$suffix_file"
 sort -uf "$plain_file" -o "$plain_file"
 
+# 剔除已被同文件父 +.parent.com 覆盖的冗余子后缀（例如 +.cdn-*.content.steamchina.com 被 +.steamchina.com 覆盖）
+awk '
+  {
+    lines[NR] = $0
+    if (substr($0, 1, 2) == "+.") {
+      suf[tolower(substr($0, 3))] = 1
+    }
+  }
+  END {
+    for (i = 1; i <= NR; i++) {
+      line = lines[i]
+      if (substr(line, 1, 2) == "+.") {
+        d = tolower(substr(line, 3))
+        covered = 0
+        pos = index(d, ".")
+        while (pos > 0) {
+          parent = substr(d, pos + 1)
+          if (parent in suf) { covered = 1; break }
+          rest = substr(d, pos + 1)
+          nextp = index(rest, ".")
+          if (nextp == 0) break
+          pos = pos + nextp
+        }
+        if (covered) continue
+      }
+      print line
+    }
+  }
+' "$suffix_file" >"$tmpdir/suffixes-dedup.txt"
+mv "$tmpdir/suffixes-dedup.txt" "$suffix_file"
+
 suffix_count="$(wc -l <"$suffix_file" | tr -d ' ')"
 plain_count="$(wc -l <"$plain_file" | tr -d ' ')"
 
@@ -69,7 +100,6 @@ plain_count="$(wc -l <"$plain_file" | tr -d ' ')"
   echo "# 上游: $GAMES_URL"
   echo "#       $GAMES_CN_URL"
   echo "# 补丁: $EXTRA_YAML"
-  echo "# 生成: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
   echo "payload:"
   while IFS= read -r suffix || [[ -n "$suffix" ]]; do
     echo "  - '$suffix'"

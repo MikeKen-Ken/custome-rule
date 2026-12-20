@@ -71,12 +71,12 @@ for src in c-*.yaml games-cn.yaml; do
     count=$((count + 1))
   done <"$src"
 
-  write_stripped_file "$src" "$publish_yaml"
-
   if [[ "$count" -eq 0 ]]; then
     echo "skip (no rules): $src"
     continue
   fi
+
+  write_stripped_file "$src" "$publish_yaml"
 
   "$MIHOMO" convert-ruleset domain yaml "$publish_yaml" "$mrs"
   "$MIHOMO" convert-ruleset domain mrs "$mrs" "$list_out"
@@ -94,17 +94,6 @@ for src in c-proc-*.list; do
     count=$((count + 1))
   done <"${PUBLISH}/${src}"
   echo "copied: $src ($count rules)"
-done
-
-for kw_src in c-real-ip-kw.list; do
-  [[ -f "$kw_src" ]] || continue
-  write_stripped_file "$kw_src" "${PUBLISH}/${kw_src}"
-  kw_count=0
-  while IFS= read -r line; do
-    [[ "$line" =~ ^[[:space:]]*DOMAIN(-SUFFIX|-KEYWORD|-REGEX|-WILDCARD)?, ]] || continue
-    kw_count=$((kw_count + 1))
-  done <"${PUBLISH}/${kw_src}"
-  echo "copied: $kw_src ($kw_count rules)"
 done
 
 echo "done. artifacts in $PUBLISH"

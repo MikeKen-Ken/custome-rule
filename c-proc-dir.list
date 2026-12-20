@@ -30,7 +30,7 @@ PROCESS-NAME,com.larus.nova                       # 豆包 APP
 PROCESS-NAME-WILDCARD,com.baidu.*                 # 百度系：贴吧、地图、网盘、输入法、搜索等
 PROCESS-NAME-WILDCARD,com.sina.*                  # 新浪系：微博、新浪新闻等
 PROCESS-NAME-WILDCARD,com.kuaishou.*              # 快手系（含极速版等子包）
-PROCESS-NAME-WILDCARD,com.smile.gifmaker          # 快手主包（老包名，与上行互补）
+PROCESS-NAME,com.smile.gifmaker                   # 快手主包（老包名，与上行互补）
 PROCESS-NAME-WILDCARD,com.ifeng.*                 # 凤凰新闻等
 PROCESS-NAME-WILDCARD,com.dragon.*                # 番茄小说等
 PROCESS-NAME-WILDCARD,com.lofter.*                # LOFTER
@@ -168,7 +168,7 @@ PROCESS-NAME-WILDCARD,com.dreame.*                # 追觅
 # 说明：勿对 com.android.* 做通配，易误伤 Google 等系统组件
 PROCESS-NAME-WILDCARD,com.miui.*                  # MIUI/HyperOS：桌面、相册、天气、小爱、安全中心、笔记、计算器等系统应用
 PROCESS-NAME-WILDCARD,com.xiaomi.*                # 小米系：应用商店、米家、云服务、互传、商城、有品、游戏中心等
-PROCESS-NAME-WILDCARD,com.lbe.security.miui       # 权限管理
+PROCESS-NAME,com.lbe.security.miui                # 权限管理
 PROCESS-NAME,com.duokan.phone.remotecontroller    # 万能遥控
 PROCESS-NAME,com.mfashiongallery.emag             # 小米画报
 PROCESS-NAME,miui.systemui.plugin                 # 系统界面组件（包名无 com. 前缀）
