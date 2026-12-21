@@ -21,3 +21,37 @@ payload:
   - '+.deepseek.com'                   # 官网、对话、API、平台、文档、桌面端下载与更新
   - '+.deepseek.cn'                    # 深度求索国内域名
   - '+.deepseeksvc.com'                # DeepSeek 服务域名（v2fly geosite deepseek）
+
+  # AI 伴生域名差集补全（对照 MIT 协议 VPSDance/ai-proxy-rules 与 geosite/category-ai-!cn、google 及 dnsmasq-china-list 核对）
+  # 说明：cursor / windsurf / google-ai / openrouter / perplexity 在当前 geosite 中已 0 域名缺失；
+  #       有意排除 challenges.cloudflare.com、js.stripe.com、intercom.*、sentry.io、byteoversea.com 等宽泛共享/非纯 AI 域名。
+
+  # Trae / ByteDance AI（仅海外 SG 专用端）
+  - '+.trae-api-sg.mchost.guru'        # Trae 海外 API（VPSDance/ai-proxy-rules bytedance-ai）
+  - '+.bytegate-sg.byteintlapi.com'    # Trae 海外网关（VPSDance/ai-proxy-rules bytedance-ai）
+  - '+.abtestvm-sg.bytedance.com'      # Trae 海外实验配置（VPSDance/ai-proxy-rules bytedance-ai）
+  - '+.sf16-short-sg.bytedapm.com'     # Trae 海外监控上报（VPSDance/ai-proxy-rules bytedance-ai）
+  - '+.tron-sg.bytelemon.com'          # Trae 海外服务（VPSDance/ai-proxy-rules bytedance-ai）
+
+  # OpenAI / ChatGPT 登录与跳转伴生域（官方 help.openai.com/en/articles/9247338）
+  - '+.ai.com'                         # OpenAI 跳转域名（VPSDance/ai-proxy-rules openai）
+  - 'cdn.workos.com'                   # OpenAI WorkOS SSO（VPSDance/ai-proxy-rules openai）
+  - 'forwarder.workos.com'             # OpenAI WorkOS SSO（VPSDance/ai-proxy-rules openai）
+  - 'frontend-apps-multi-region.workos.com' # OpenAI WorkOS SSO（VPSDance/ai-proxy-rules openai）
+  - 'images.workoscdn.com'             # OpenAI WorkOS CDN（VPSDance/ai-proxy-rules openai）
+  - 'setup.workos.com'                 # OpenAI WorkOS SSO（VPSDance/ai-proxy-rules openai）
+  - 'workos.imgix.net'                 # OpenAI WorkOS 静态图（VPSDance/ai-proxy-rules openai）
+  - 'client-api.arkoselabs.com'        # OpenAI Arkose 人机验证（VPSDance/ai-proxy-rules openai）
+  - 'openai-api.arkoselabs.com'        # OpenAI Arkose 人机验证（VPSDance/ai-proxy-rules openai）
+
+  # Anthropic / Claude 与 MCP 官方生态域
+  - '+.modelcontextprotocol.io'        # MCP 官方文档/站点（VPSDance/ai-proxy-rules anthropic）
+  - '+.modelcontextprotocol.com'       # MCP 官方域名（VPSDance/ai-proxy-rules anthropic）
+  - '+.modelcontextprotocol.net'       # MCP 官方域名（VPSDance/ai-proxy-rules anthropic）
+  - '+.modelcontextprotocol.org'       # MCP 官方域名（VPSDance/ai-proxy-rules anthropic）
+  - 'anthropic.auth0.com'              # Anthropic Auth0 登录（VPSDance/ai-proxy-rules anthropic）
+  - 'anthropic.com.cdn.cloudflare.net' # Anthropic CDN（VPSDance/ai-proxy-rules anthropic）
+  - 'anthropic-com.ghost.io'           # Anthropic 博客/CMS（VPSDance/ai-proxy-rules anthropic）
+
+  # xAI / Grok
+  - '+.grokusercontent.com'            # Grok 用户内容 CDN（VPSDance/ai-proxy-rules x-ai）

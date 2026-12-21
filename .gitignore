@@ -5,3 +5,4 @@ cn.yaml
 trackerslist.yaml
 ads.yaml
 publish/
+__pycache__/

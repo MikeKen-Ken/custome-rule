@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - "c-*.yaml"
+      - "ads-allowlist.yaml"
       - "games-cn.extra.yaml"
       - "c-real-ip.extra.yaml"
       - "c-proc-*.list"
@@ -36,18 +37,50 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          mihomo_version="$(curl -fsSL --retry 3 --retry-all-errors --retry-delay 2 --max-time 30 \
-            -H "Authorization: Bearer ${GITHUB_TOKEN}" \
+          # 对齐自有仓库 MikeKen-Ken/mihomo 的 Prerelease-Alpha 资产命名：
+          # core/src/foss/golang/clash/.github/workflows/build.yml 产出 version.txt 与
+          # mihomo-linux-amd64-${VERSION}.gz（GOAMD64=v3，无 -compatible- 后缀）。
+          release_api="https://api.github.com/repos/MikeKen-Ken/mihomo/releases/tags/Prerelease-Alpha"
+          auth_args=()
+          if [[ -n "${GITHUB_TOKEN:-}" ]]; then
+            auth_args=(-H "Authorization: Bearer ${GITHUB_TOKEN}")
+          fi
+          release_json="$(curl -fsSL --retry 3 --retry-all-errors --retry-delay 2 --max-time 30 \
+            "${auth_args[@]}" \
             -H "Accept: application/vnd.github+json" \
-            https://api.github.com/repos/MetaCubeX/mihomo/releases/latest \
-            | python3 -c 'import json,sys; print(json.load(sys.stdin).get("tag_name") or "")')"
-          if [[ -z "$mihomo_version" ]]; then
-            echo "error: failed to resolve latest MetaCubeX/mihomo tag_name" >&2
+            "$release_api")"
+          asset_url="$(printf '%s' "$release_json" | python3 -c '
+          import json, re, sys, urllib.request
+          data = json.load(sys.stdin)
+          assets = data.get("assets") or []
+          if not assets:
+              raise SystemExit("error: Prerelease-Alpha release has no assets")
+          by_name = {a.get("name", ""): a.get("browser_download_url", "") for a in assets}
+          ver = ""
+          if "version.txt" in by_name and by_name["version.txt"]:
+              req = urllib.request.Request(by_name["version.txt"], headers={"User-Agent": "custome-rule-ci"})
+              with urllib.request.urlopen(req, timeout=20) as resp:
+                  ver = resp.read().decode("utf-8").strip()
+          if ver:
+              expected = f"mihomo-linux-amd64-{ver}.gz"
+              if expected in by_name and by_name[expected]:
+                  print(by_name[expected])
+                  raise SystemExit(0)
+              print(f"error: expected asset {expected} (from version.txt={ver}) not found; available={sorted(by_name)}", file=sys.stderr)
+              raise SystemExit(1)
+          matches = [name for name in sorted(by_name) if re.fullmatch(r"mihomo-linux-amd64-.+\.gz", name)]
+          if len(matches) != 1 or not by_name[matches[0]]:
+              print(f"error: could not uniquely match linux amd64 asset; matches={matches}, available={sorted(by_name)}", file=sys.stderr)
+              raise SystemExit(1)
+          print(by_name[matches[0]])
+          ')"
+          if [[ -z "$asset_url" ]]; then
+            echo "error: failed to resolve MikeKen-Ken/mihomo Prerelease-Alpha linux amd64 asset URL" >&2
             exit 1
           fi
-          asset="mihomo-linux-amd64-compatible-${mihomo_version}.gz"
+          echo "Downloading own-fork mihomo asset: ${asset_url}"
           curl -fsSL --retry 3 --retry-all-errors --retry-delay 2 --max-time 60 \
-            "https://github.com/MetaCubeX/mihomo/releases/download/${mihomo_version}/${asset}" \
+            "$asset_url" \
             | gzip -d > ./mihomo
           chmod +x ./mihomo
           ./mihomo -v

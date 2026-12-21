@@ -1,0 +1,11 @@
+# 本地广告拦截白名单（由 scripts/sync-ads.sh 读取并从 ads.yaml / ads.mrs 中精确剔除误杀子域）
+# 保持单文件 ads.mrs 输出，无需在桌面端 / Android 端额外新增 rule-provider。
+#
+# 匹配规则：
+# - 精确域名（如 'example.com'）：仅剔除 ads 中完全相同的 'example.com'，不影响其子域。
+# - 后缀域名（如 '+.example.com' 或 '.example.com'）：剔除 'example.com'、'+.example.com' 及全部子域（不误伤 'notexample.com'）。
+#
+# 示例：
+#   - 'analytics.example.com'
+#   - '+.safe-sub.example.com'
+payload: []
