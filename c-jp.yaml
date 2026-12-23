@@ -55,3 +55,7 @@ payload:
 
   # xAI / Grok
   - '+.grokusercontent.com'            # Grok 用户内容 CDN（VPSDance/ai-proxy-rules x-ai）
+
+  # Cloudflare Tunnel / Quick Tunnel（走 Google 干净非港节点，避开共享出口 429 限流）
+  - '+.trycloudflare.com'              # Cloudflare Quick Tunnel 建链 API 与临时隧道域名
+  - '+.argotunnel.com'                 # Cloudflare Tunnel 边缘控制与数据通道（region*.v2.argotunnel.com）

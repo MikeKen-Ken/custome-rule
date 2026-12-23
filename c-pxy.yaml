@@ -10,3 +10,6 @@ payload:
   - '+.mojie.co'
   - '+.mojie.kim'
   - '+.mojieai.com'
+
+  # Cloudflare Workers（固定网关等服务，明确走 Auto 与海外 DoH，避免 Final 切直连漏网）
+  - '+.workers.dev'

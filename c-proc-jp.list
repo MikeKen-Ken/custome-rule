@@ -6,3 +6,4 @@
 PROCESS-NAME,ChatGPT.exe                      # ChatGPT 桌面端
 PROCESS-NAME,WorkBuddyAI.exe                  # WorkBuddy AI
 PROCESS-NAME,DeepSeek Harness.exe             # DeepSeek Harness 桌面端；安装目录里的 dsh.cmd 也启动这个 exe
+PROCESS-NAME,cloudflared.exe                  # Cloudflare Tunnel 客户端（避开共享出口 429 限流）
