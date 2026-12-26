@@ -148,11 +148,12 @@ def merge_ads_rules(
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) < 7 or len(argv) > 8:
-        print(
-            "usage: sync_ads_merge.py <tmpdir> <out_yaml> <min_rules> <aw_url> <hd_url> [allowlist_yaml]",
-            file=sys.stderr,
-        )
+    usage = "usage: sync_ads_merge.py <tmpdir> <out_yaml> <min_rules> <aw_url> <hd_url> [allowlist_yaml]"
+    if len(argv) == 2 and argv[1] in ("-h", "--help"):
+        print(usage)
+        return 0
+    if len(argv) < 6 or len(argv) > 7:
+        print(usage, file=sys.stderr)
         return 2
     tmpdir = pathlib.Path(argv[1])
     out_path = pathlib.Path(argv[2])

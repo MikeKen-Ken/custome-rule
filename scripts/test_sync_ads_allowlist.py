@@ -12,7 +12,7 @@ SCRIPT_DIR = pathlib.Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
-from sync_ads_merge import merge_ads_rules  # noqa: E402
+from sync_ads_merge import main, merge_ads_rules  # noqa: E402
 
 
 class SyncAdsAllowlistTest(unittest.TestCase):
@@ -100,6 +100,32 @@ class SyncAdsAllowlistTest(unittest.TestCase):
             with self.assertRaises(SystemExit) as ctx:
                 merge_ads_rules(aw, hd, t / "ads.yaml", 2, "aw://", "hd://", allow)
             self.assertIn("excluded=2", str(ctx.exception))
+
+    def test_main_accepts_optional_allowlist_and_help(self) -> None:
+        self.assertEqual(main(["sync_ads_merge.py", "--help"]), 0)
+        self.assertEqual(main(["sync_ads_merge.py", "a", "b", "1", "u1"]), 2)
+        self.assertEqual(main(["sync_ads_merge.py", "a", "b", "1", "u1", "u2", "allow", "extra"]), 2)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            t = pathlib.Path(tmp)
+            self._write(t / "awavenue.list", "a.com\nb.com\n")
+            self._write(t / "heidai-lite.list", "c.com\n")
+            out_no_allow = t / "ads-no-allow.yaml"
+            rc6 = main(["sync_ads_merge.py", str(t), str(out_no_allow), "2", "aw://", "hd://"])
+            self.assertEqual(rc6, 0)
+            text6 = out_no_allow.read_text(encoding="utf-8")
+            self.assertIn("  - 'a.com'", text6)
+            self.assertIn("  - 'b.com'", text6)
+            self.assertIn("  - 'c.com'", text6)
+
+            allow = self._write(t / "ads-allowlist.yaml", "payload:\n  - 'b.com'\n")
+            out_with_allow = t / "ads-with-allow.yaml"
+            rc7 = main(["sync_ads_merge.py", str(t), str(out_with_allow), "2", "aw://", "hd://", str(allow)])
+            self.assertEqual(rc7, 0)
+            text7 = out_with_allow.read_text(encoding="utf-8")
+            self.assertIn("  - 'a.com'", text7)
+            self.assertNotIn("  - 'b.com'", text7)
+            self.assertIn("  - 'c.com'", text7)
 
 
 if __name__ == "__main__":
