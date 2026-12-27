@@ -261,7 +261,6 @@ PROCESS-NAME,privoxy.exe
 PROCESS-NAME,proxifier
 PROCESS-NAME,proxifier.exe
 PROCESS-NAME,qBittorrent
-PROCESS-NAME,qbittorrent
 PROCESS-NAME,qbittorrent-nox
 PROCESS-NAME,qbittorrent.exe
 PROCESS-NAME,shadowsocks
@@ -286,9 +285,7 @@ PROCESS-NAME,Surge%202
 PROCESS-NAME,Surge%203
 PROCESS-NAME,Surge%204
 PROCESS-NAME,Tailscale
-PROCESS-NAME,tailscale
 PROCESS-NAME,Tailscale.exe
-PROCESS-NAME,tailscale.exe
 PROCESS-NAME,tailscaled
 PROCESS-NAME,tailscaled.exe
 PROCESS-NAME,Thunder
