@@ -1,0 +1,5 @@
+# Android 专属进程白名单直连清单（桌面端无需加载）
+PROCESS-NAME,com.xiaomi.smarthome
+PROCESS-NAME,com.valvesoftware.steamlink
+PROCESS-NAME,com.android.captiveportallogin
+PROCESS-NAME,com.android.networkstack

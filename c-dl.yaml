@@ -1,0 +1,18 @@
+payload:
+  # GitHub 纯大文件下载流（不影响 github.com 网页、API 与 git clone）
+  - 'objects.githubusercontent.com'
+  - 'release-assets.githubusercontent.com'
+  - 'codeload.github.com'
+  - 'pkg-containers.githubusercontent.com'
+
+  # HuggingFace 纯模型权重 / LFS / Xet 存储（不影响 huggingface.co 网页与 API）
+  - '+.cdn-lfs.hf.co'
+  - '+.cdn-lfs-us-1.hf.co'
+  - '+.cdn-lfs-eu-1.hf.co'
+  - '+.xethub.hf.co'
+
+  # 其他海外纯安装包镜像
+  - '+.dl.sourceforge.net'
+  - '+.downloads.sourceforge.net'
+  - 'download.jetbrains.com'
+  - 'download-cdn.jetbrains.com'

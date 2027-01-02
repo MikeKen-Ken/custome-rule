@@ -1,0 +1,10 @@
+payload:
+  - '+.metok.sys.miui.com'
+  - '+.api.sec.miui.com'
+  - '+.msftconnecttest.com'
+  - '+.msftncsi.com'
+  - '+.mikeken.online'
+  - '+.hnhxzkj.com'
+  - '+.hxz999.com'
+  - '+.hxzgame.com'
+  # 已移除 +.volceapplog.com（纯火山引擎埋点日志）与 +.snssdk.com（命中 ads.list 30 个埋点子域，整域放行会穿透去广告；抖音/头条正常业务已由 cn.mrs 直连）

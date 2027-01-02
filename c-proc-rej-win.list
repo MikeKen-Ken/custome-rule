@@ -1,0 +1,4 @@
+# Windows 专属进程拒绝清单（Android 端无需加载，避免触发无效 UID 查询）
+PROCESS-NAME,FontCreator.exe
+PROCESS-NAME,AdobeGcClient.exe
+PROCESS-NAME,CocosDashboard.exe
